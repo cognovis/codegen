@@ -149,9 +149,9 @@ describe("TypeSchema CCDA generation", async () => {
             description:
                 'A name for an organization. A sequence of name parts. Examples for organization name values are "Health Level Seven, Inc.", "Hospital", etc. An organization name may be as simple as a character string or may consist of several person name parts, such as, "Health Level 7", "Inc.". ON differs from EN because certain person related name parts are not possible.',
             dependencies: [
-                { kind: "complex-type", url: "http://hl7.org/fhir/StructureDefinition/BackboneElement" },
                 { kind: "logical", url: "http://hl7.org/cda/stds/core/StructureDefinition/EN" },
                 { kind: "logical", url: "http://hl7.org/cda/stds/core/StructureDefinition/ENXP" },
+                { kind: "complex-type", url: "http://hl7.org/fhir/StructureDefinition/BackboneElement" },
                 { kind: "primitive-type", url: "http://hl7.org/fhir/StructureDefinition/string" },
             ],
         });
