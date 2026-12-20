@@ -117,7 +117,7 @@ describe("TypeSchema choice type generation", async () => {
                         required: false,
                     },
                 },
-                dependencies: [{ name: "boolean" }, { name: "uri::RequiredChoice" }],
+                dependencies: [{ name: "boolean" }, { url: "uri::RequiredChoice" }],
             },
         ]);
     });
@@ -152,7 +152,7 @@ describe("TypeSchema choice type generation", async () => {
                         required: false,
                     },
                 },
-                dependencies: [{ name: "boolean" }, { name: "uri::RequiredChoice" }],
+                dependencies: [{ name: "boolean" }, { url: "uri::RequiredChoice" }],
             },
         ]);
     });
