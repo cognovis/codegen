@@ -82,6 +82,19 @@ export const collectValidateBody = (
             `errors.extend(validate_required(self._resource, profile_name, ${JSON.stringify(pyFieldName(inheritedName, formatName))}))`,
         );
     }
+    for (const variants of flatProfile.exclusiveChoices ?? []) {
+        helpers.add("validate_choice_exclusive");
+        const pyVariants = variants.map((c) => pyFieldName(c, formatName));
+        pushListValidation(errorLines, "errors", "validate_choice_exclusive", [], pyVariants);
+    }
+    for (const [name, groups] of Object.entries(flatProfile.elementExclusiveChoices ?? {})) {
+        helpers.add("validate_element_choice_exclusive");
+        const args = [JSON.stringify(pyFieldName(name, formatName))];
+        for (const variants of groups) {
+            const pyVariants = variants.map((c) => pyFieldName(c, formatName));
+            pushListValidation(errorLines, "errors", "validate_element_choice_exclusive", args, pyVariants);
+        }
+    }
     return helpers;
 };
 

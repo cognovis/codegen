@@ -161,6 +161,15 @@ export const generateValidateMethod = (
         for (const inheritedName of snapshot.inheritedRequiredFields ?? []) {
             errors.push(`...validateRequired(res, profileName, ${JSON.stringify(inheritedName)})`);
         }
+        for (const variants of snapshot.exclusiveChoices ?? []) {
+            errors.push(`...validateChoiceExclusive(res, profileName, ${JSON.stringify(variants)})`);
+        }
+        for (const [name, groups] of Object.entries(snapshot.elementExclusiveChoices ?? {})) {
+            for (const variants of groups) {
+                const args = `${JSON.stringify(name)}, ${JSON.stringify(variants)}`;
+                errors.push(`...validateElementChoiceExclusive(res, profileName, ${args})`);
+            }
+        }
 
         const emitArray = (label: string, exprs: string[]) => {
             if (exprs.length === 0) {

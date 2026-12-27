@@ -3244,6 +3244,50 @@ exports[`IntrospectionWriter - flat profile output Check bodyweight flat profile
       }
     }
   },
+  "exclusiveChoices": [
+    [
+      "effectiveDateTime",
+      "effectivePeriod",
+      "effectiveTiming",
+      "effectiveInstant"
+    ],
+    [
+      "valueQuantity",
+      "valueCodeableConcept",
+      "valueString",
+      "valueBoolean",
+      "valueInteger",
+      "valueRange",
+      "valueRatio",
+      "valueSampledData",
+      "valueTime",
+      "valueDateTime",
+      "valuePeriod"
+    ]
+  ],
+  "elementExclusiveChoices": {
+    "note": [
+      [
+        "authorReference",
+        "authorString"
+      ]
+    ],
+    "component": [
+      [
+        "valueQuantity",
+        "valueCodeableConcept",
+        "valueString",
+        "valueBoolean",
+        "valueInteger",
+        "valueRange",
+        "valueRatio",
+        "valueSampledData",
+        "valueTime",
+        "valueDateTime",
+        "valuePeriod"
+      ]
+    ]
+  },
   "dependencies": [
     {
       "kind": "complex-type",

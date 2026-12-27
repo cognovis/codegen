@@ -511,6 +511,38 @@ export const validateChoiceProhibited = (res: object, profileName: string, prohi
 };
 
 /**
+ * Checks that at most one of the listed choice-type variants is present, by the
+ * presence rule of `validateChoiceRequired`. Primitive siblings such as
+ * `_valueString` belong to their variant and are not counted.
+ */
+export const validateChoiceExclusive = (res: object, profileName: string, choices: string[]): string[] => {
+    const rec = res as Record<string, unknown>;
+    const present = choices.filter((c) => rec[c] !== undefined);
+    return present.length > 1 ? [`${profileName}: only one of ${present.join(", ")} may be present`] : [];
+};
+
+/**
+ * Checks each element of `field`, repeating or single, for more than one present
+ * variant of a choice, by the presence rule of `validateSliceFields`. Elements
+ * are independent of each other.
+ */
+export const validateElementChoiceExclusive = (
+    res: object,
+    profileName: string,
+    field: string,
+    choices: string[],
+): string[] => {
+    const value = (res as Record<string, unknown>)[field];
+    const check = (item: unknown, path: string): string[] => {
+        if (!isRecord(item)) return [];
+        const present = choices.filter((c) => item[c] !== undefined && item[c] !== null);
+        return present.length > 1 ? [`${path}: only one of ${present.join(", ")} may be present`] : [];
+    };
+    const path = `${profileName}.${field}`;
+    return Array.isArray(value) ? value.flatMap((item, index) => check(item, `${path}[${index}]`)) : check(value, path);
+};
+
+/**
  * Checks that the value of `field` has a code within `allowed`.
  * Handles plain strings, Coding objects, and CodeableConcept objects.
  * Skips validation when the field is absent.

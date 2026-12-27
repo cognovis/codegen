@@ -16,7 +16,8 @@ from .extension_uscore_race_extension import UscoreRaceExtension
 from .extension_uscore_tribal_affiliation_extension import UscoreTribalAffiliationExtension
 from fhir_types.profile_helpers import (
     _get_key, build_resource, ensure_profile, extract_complex_extension, get_extension_value, is_extension, \
-    is_record, push_extension, validate_must_support, validate_required
+    is_record, push_extension, validate_choice_exclusive, validate_element_choice_exclusive, validate_must_support, \
+    validate_required
 )
 
 
@@ -276,6 +277,22 @@ class UscorePatientProfile:
         warnings: list[str] = []
         errors.extend(validate_required(self._resource, profile_name, "identifier"))
         errors.extend(validate_required(self._resource, profile_name, "name"))
+        errors.extend(
+            validate_choice_exclusive(self._resource, profile_name, [
+                "deceasedBoolean","deceasedDateTime"
+        ]))
+        errors.extend(
+            validate_choice_exclusive(self._resource, profile_name, [
+                "multipleBirthBoolean","multipleBirthInteger"
+        ]))
+        errors.extend(
+            validate_element_choice_exclusive(self._resource, profile_name, "extension", [
+                "valueBase64binary","valueBoolean","valueCanonical","valueCode","valueDate","valueDateTime","valueDecimal","valueId","valueInstant","valueInteger","valueMarkdown","valueOid","valuePositiveInt","valueString","valueTime","valueUnsignedInt","valueUri","valueUrl","valueUuid","valueAddress","valueAge","valueAnnotation","valueAttachment","valueCodeableConcept","valueCoding","valueContactPoint","valueCount","valueDistance","valueDuration","valueHumanName","valueIdentifier","valueMoney","valuePeriod","valueQuantity","valueRange","valueRatio","valueReference","valueSampledData","valueSignature","valueTiming","valueContactDetail","valueContributor","valueDataRequirement","valueExpression","valueParameterDefinition","valueRelatedArtifact","valueTriggerDefinition","valueUsageContext","valueDosage","valueMeta"
+        ]))
+        errors.extend(
+            validate_element_choice_exclusive(self._resource, profile_name, "modifierExtension", [
+                "valueBase64binary","valueBoolean","valueCanonical","valueCode","valueDate","valueDateTime","valueDecimal","valueId","valueInstant","valueInteger","valueMarkdown","valueOid","valuePositiveInt","valueString","valueTime","valueUnsignedInt","valueUri","valueUrl","valueUuid","valueAddress","valueAge","valueAnnotation","valueAttachment","valueCodeableConcept","valueCoding","valueContactPoint","valueCount","valueDistance","valueDuration","valueHumanName","valueIdentifier","valueMoney","valuePeriod","valueQuantity","valueRange","valueRatio","valueReference","valueSampledData","valueSignature","valueTiming","valueContactDetail","valueContributor","valueDataRequirement","valueExpression","valueParameterDefinition","valueRelatedArtifact","valueTriggerDefinition","valueUsageContext","valueDosage","valueMeta"
+        ]))
         warnings.extend(validate_must_support(self._resource, profile_name, "birthDate"))
         warnings.extend(validate_must_support(self._resource, profile_name, "address"))
         return {"errors": errors, "warnings": warnings}

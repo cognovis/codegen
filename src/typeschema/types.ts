@@ -290,6 +290,13 @@ export interface SnapshotProfileTypeSchema {
      *  differential are NOT listed here — their constraint is already in
      *  `fields` and the validator handles them via the regular path. */
     inheritedRequiredFields?: string[];
+    /** Every variant of each top-level choice element, permitted or prohibited,
+     *  including choices the profile chain leaves untouched. A resource may
+     *  carry at most one variant per group. */
+    exclusiveChoices?: string[][];
+    /** The same groups for the direct elements of each field, keyed by field name,
+     *  e.g. the `value[x]` variants of every `component`. */
+    elementExclusiveChoices?: Record<string, string[][]>;
     extensions?: ProfileExtension[];
     dependencies?: TypeIdentifier[];
     nested?: NestedTypeSchema[];

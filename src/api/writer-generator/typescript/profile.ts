@@ -299,6 +299,8 @@ const generateProfileHelpersImport = (
             "validateChoiceProhibited",
             "validateMustSupport",
         );
+    if (snapshot.exclusiveChoices) imports.push("validateChoiceExclusive");
+    if (snapshot.elementExclusiveChoices) imports.push("validateElementChoiceExclusive");
     const hasPatternConstraint = Object.values(snapshot.fields).some(
         (field) => "valueConstraint" in field && field.valueConstraint?.validateOnly === true,
     );

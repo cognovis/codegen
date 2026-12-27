@@ -11,7 +11,7 @@ from fhir_types.hl7_fhir_r4_core.base import CodeableConcept
 from fhir_types.hl7_fhir_r4_core.observation import ObservationComponent
 from fhir_types.profile_helpers import (
     apply_slice_match, build_resource, ensure_profile, get_array_slice, matches_value, set_array_slice, strip_match_keys, \
-    validate_required, validate_slice_cardinality
+    validate_choice_exclusive, validate_element_choice_exclusive, validate_required, validate_slice_cardinality
 )
 
 
@@ -128,5 +128,29 @@ class CollidingObservationProfile:
         errors.extend(validate_slice_cardinality(self._resource, profile_name, "component", {"code":{"coding":[{"system":"http://example.org/fhir/python/CodeSystem/synthetic","code":"second"}]}}, "allele_database", 0, 1))
         errors.extend(validate_required(self._resource, profile_name, "status"))
         errors.extend(validate_required(self._resource, profile_name, "code"))
+        errors.extend(
+            validate_choice_exclusive(self._resource, profile_name, [
+                "effectiveDateTime","effectivePeriod","effectiveTiming","effectiveInstant"
+        ]))
+        errors.extend(
+            validate_choice_exclusive(self._resource, profile_name, [
+                "valueQuantity","valueCodeableConcept","valueString","valueBoolean","valueInteger","valueRange","valueRatio","valueSampledData","valueTime","valueDateTime","valuePeriod"
+        ]))
+        errors.extend(
+            validate_element_choice_exclusive(self._resource, profile_name, "extension", [
+                "valueBase64binary","valueBoolean","valueCanonical","valueCode","valueDate","valueDateTime","valueDecimal","valueId","valueInstant","valueInteger","valueMarkdown","valueOid","valuePositiveInt","valueString","valueTime","valueUnsignedInt","valueUri","valueUrl","valueUuid","valueAddress","valueAge","valueAnnotation","valueAttachment","valueCodeableConcept","valueCoding","valueContactPoint","valueCount","valueDistance","valueDuration","valueHumanName","valueIdentifier","valueMoney","valuePeriod","valueQuantity","valueRange","valueRatio","valueReference","valueSampledData","valueSignature","valueTiming","valueContactDetail","valueContributor","valueDataRequirement","valueExpression","valueParameterDefinition","valueRelatedArtifact","valueTriggerDefinition","valueUsageContext","valueDosage","valueMeta"
+        ]))
+        errors.extend(
+            validate_element_choice_exclusive(self._resource, profile_name, "modifierExtension", [
+                "valueBase64binary","valueBoolean","valueCanonical","valueCode","valueDate","valueDateTime","valueDecimal","valueId","valueInstant","valueInteger","valueMarkdown","valueOid","valuePositiveInt","valueString","valueTime","valueUnsignedInt","valueUri","valueUrl","valueUuid","valueAddress","valueAge","valueAnnotation","valueAttachment","valueCodeableConcept","valueCoding","valueContactPoint","valueCount","valueDistance","valueDuration","valueHumanName","valueIdentifier","valueMoney","valuePeriod","valueQuantity","valueRange","valueRatio","valueReference","valueSampledData","valueSignature","valueTiming","valueContactDetail","valueContributor","valueDataRequirement","valueExpression","valueParameterDefinition","valueRelatedArtifact","valueTriggerDefinition","valueUsageContext","valueDosage","valueMeta"
+        ]))
+        errors.extend(
+            validate_element_choice_exclusive(self._resource, profile_name, "note", [
+                "authorReference","authorString"
+        ]))
+        errors.extend(
+            validate_element_choice_exclusive(self._resource, profile_name, "component", [
+                "valueQuantity","valueCodeableConcept","valueString","valueBoolean","valueInteger","valueRange","valueRatio","valueSampledData","valueTime","valueDateTime","valuePeriod"
+        ]))
         return {"errors": errors, "warnings": warnings}
 

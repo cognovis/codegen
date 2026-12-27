@@ -11,7 +11,7 @@ from fhir_types.hl7_fhir_r4_core.base import Reference
 from fhir_types.hl7_fhir_r4_core.provenance import ProvenanceAgent
 from fhir_types.profile_helpers import (
     apply_slice_match, build_resource, ensure_profile, get_array_slice, matches_value, set_array_slice, strip_match_keys, \
-    validate_required
+    validate_choice_exclusive, validate_element_choice_exclusive, validate_required
 )
 
 
@@ -135,5 +135,17 @@ class UscoreProvenanceProfile:
         errors.extend(validate_required(self._resource, profile_name, "target"))
         errors.extend(validate_required(self._resource, profile_name, "recorded"))
         errors.extend(validate_required(self._resource, profile_name, "agent"))
+        errors.extend(
+            validate_choice_exclusive(self._resource, profile_name, [
+                "occurredPeriod","occurredDateTime"
+        ]))
+        errors.extend(
+            validate_element_choice_exclusive(self._resource, profile_name, "extension", [
+                "valueBase64binary","valueBoolean","valueCanonical","valueCode","valueDate","valueDateTime","valueDecimal","valueId","valueInstant","valueInteger","valueMarkdown","valueOid","valuePositiveInt","valueString","valueTime","valueUnsignedInt","valueUri","valueUrl","valueUuid","valueAddress","valueAge","valueAnnotation","valueAttachment","valueCodeableConcept","valueCoding","valueContactPoint","valueCount","valueDistance","valueDuration","valueHumanName","valueIdentifier","valueMoney","valuePeriod","valueQuantity","valueRange","valueRatio","valueReference","valueSampledData","valueSignature","valueTiming","valueContactDetail","valueContributor","valueDataRequirement","valueExpression","valueParameterDefinition","valueRelatedArtifact","valueTriggerDefinition","valueUsageContext","valueDosage","valueMeta"
+        ]))
+        errors.extend(
+            validate_element_choice_exclusive(self._resource, profile_name, "modifierExtension", [
+                "valueBase64binary","valueBoolean","valueCanonical","valueCode","valueDate","valueDateTime","valueDecimal","valueId","valueInstant","valueInteger","valueMarkdown","valueOid","valuePositiveInt","valueString","valueTime","valueUnsignedInt","valueUri","valueUrl","valueUuid","valueAddress","valueAge","valueAnnotation","valueAttachment","valueCodeableConcept","valueCoding","valueContactPoint","valueCount","valueDistance","valueDuration","valueHumanName","valueIdentifier","valueMoney","valuePeriod","valueQuantity","valueRange","valueRatio","valueReference","valueSampledData","valueSignature","valueTiming","valueContactDetail","valueContributor","valueDataRequirement","valueExpression","valueParameterDefinition","valueRelatedArtifact","valueTriggerDefinition","valueUsageContext","valueDosage","valueMeta"
+        ]))
         return {"errors": errors, "warnings": warnings}
 

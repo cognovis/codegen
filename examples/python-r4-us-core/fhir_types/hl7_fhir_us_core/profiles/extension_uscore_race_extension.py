@@ -11,7 +11,8 @@ from fhir_types.hl7_fhir_r4_core.base import Extension
 from fhir_types.profile_helpers import (
     _get_key, apply_slice_match, build_resource, ensure_slice_defaults, get_array_slice, get_extension_value, \
     is_extension, is_record, matches_value, push_extension, set_array_slice, strip_match_keys, unwrap_slice_choice, \
-    validate_fixed_value, validate_required, validate_slice_cardinality, validate_slice_fields, wrap_slice_choice
+    validate_choice_exclusive, validate_element_choice_exclusive, validate_fixed_value, validate_required, \
+    validate_slice_cardinality, validate_slice_fields, wrap_slice_choice
 )
 
 
@@ -233,5 +234,33 @@ class UscoreRaceExtension:
         ]))
         errors.extend(validate_required(self._resource, profile_name, "url"))
         errors.extend(validate_fixed_value(self._resource, profile_name, "url", "http://hl7.org/fhir/us/core/StructureDefinition/us-core-race"))
+        errors.extend(
+            validate_choice_exclusive(self._resource, profile_name, [
+                "valueBase64binary","valueBoolean","valueCanonical","valueCode","valueDate","valueDateTime","valueDecimal","valueId","valueInstant","valueInteger","valueMarkdown","valueOid","valuePositiveInt","valueString","valueTime","valueUnsignedInt","valueUri","valueUrl","valueUuid","valueAddress","valueAge","valueAnnotation","valueAttachment","valueCodeableConcept","valueCoding","valueContactPoint","valueCount","valueDistance","valueDuration","valueHumanName","valueIdentifier","valueMoney","valuePeriod","valueQuantity","valueRange","valueRatio","valueReference","valueSampledData","valueSignature","valueTiming","valueContactDetail","valueContributor","valueDataRequirement","valueExpression","valueParameterDefinition","valueRelatedArtifact","valueTriggerDefinition","valueUsageContext","valueDosage","valueMeta"
+        ]))
+        errors.extend(
+            validate_element_choice_exclusive(self._resource, profile_name, "extension", [
+                "valueBase64binary","valueBoolean","valueCanonical","valueCode","valueDate","valueDateTime","valueDecimal","valueId","valueInstant","valueInteger","valueMarkdown","valueOid","valuePositiveInt","valueString","valueTime","valueUnsignedInt","valueUri","valueUrl","valueUuid","valueAddress","valueAge","valueAnnotation","valueAttachment","valueCodeableConcept","valueCoding","valueContactPoint","valueCount","valueDistance","valueDuration","valueHumanName","valueIdentifier","valueMoney","valuePeriod","valueQuantity","valueRange","valueRatio","valueReference","valueSampledData","valueSignature","valueTiming","valueContactDetail","valueContributor","valueDataRequirement","valueExpression","valueParameterDefinition","valueRelatedArtifact","valueTriggerDefinition","valueUsageContext","valueDosage","valueMeta"
+        ]))
+        errors.extend(
+            validate_element_choice_exclusive(self._resource, profile_name, "valueAnnotation", [
+                "authorReference","authorString"
+        ]))
+        errors.extend(
+            validate_element_choice_exclusive(self._resource, profile_name, "valueDataRequirement", [
+                "subjectCodeableConcept","subjectReference"
+        ]))
+        errors.extend(
+            validate_element_choice_exclusive(self._resource, profile_name, "valueTriggerDefinition", [
+                "timingTiming","timingReference","timingDate","timingDateTime"
+        ]))
+        errors.extend(
+            validate_element_choice_exclusive(self._resource, profile_name, "valueUsageContext", [
+                "valueCodeableConcept","valueQuantity","valueRange","valueReference"
+        ]))
+        errors.extend(
+            validate_element_choice_exclusive(self._resource, profile_name, "valueDosage", [
+                "asNeededBoolean","asNeededCodeableConcept"
+        ]))
         return {"errors": errors, "warnings": warnings}
 

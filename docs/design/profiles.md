@@ -323,6 +323,8 @@ Validation helpers:
 - `validateFixedValue(res, profileName, field, expected)` — checks that a field matches a fixed/pattern value
 - `validateSliceCardinality(res, profileName, field, match, sliceName, min, max)` — checks min/max counts for a named slice
 - `validateChoiceRequired(res, profileName, choices)` — checks that at least one choice variant is present
+- `validateChoiceExclusive(res, profileName, choices)` — checks that at most one choice variant is present
+- `validateElementChoiceExclusive(res, profileName, field, choices)` — the same check for each element of a field
 - `validateEnum(res, profileName, field, allowed)` — checks that a value is within a value set (supports primitives, Coding, CodeableConcept)
 - `validateReference(res, profileName, field, allowed)` — checks that a reference targets an allowed resource type
 
@@ -356,6 +358,7 @@ Errors (hard constraint violations):
 - **Closed enum bindings** — values restricted to a required value set
 - **Reference types** — reference targets restricted to specific resource types
 - **Choice type requirements** — at least one variant must be present when the choice group is required
+- **Choice type exclusivity** — at most one variant of a choice element may be present, on the resource itself and in the direct elements of its fields, whether or not the profile mentions them
 
 Warnings (soft checks):
 - **Extensible binding mismatches** — values outside an extensible value set

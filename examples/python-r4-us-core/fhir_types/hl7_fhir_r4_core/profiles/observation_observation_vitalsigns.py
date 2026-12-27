@@ -10,8 +10,9 @@ from fhir_types.hl7_fhir_r4_core.observation import Observation
 from fhir_types.hl7_fhir_r4_core.base import CodeableConcept, Period, Reference
 from fhir_types.profile_helpers import (
     apply_slice_match, build_resource, ensure_profile, ensure_slice_defaults, get_array_slice, matches_value, \
-    set_array_slice, strip_match_keys, validate_choice_prohibited, validate_choice_required, validate_enum, \
-    validate_must_support, validate_reference, validate_required, validate_slice_cardinality
+    set_array_slice, strip_match_keys, validate_choice_exclusive, validate_choice_prohibited, validate_choice_required, \
+    validate_element_choice_exclusive, validate_enum, validate_must_support, validate_reference, validate_required, \
+    validate_slice_cardinality
 )
 
 
@@ -164,6 +165,30 @@ class ObservationVitalsignsProfile:
         errors.extend(
             validate_reference(self._resource, profile_name, "derivedFrom", [
                 "DocumentReference","ImagingStudy","Media","MolecularSequence","Observation","QuestionnaireResponse"
+        ]))
+        errors.extend(
+            validate_choice_exclusive(self._resource, profile_name, [
+                "effectiveDateTime","effectivePeriod","effectiveTiming","effectiveInstant"
+        ]))
+        errors.extend(
+            validate_choice_exclusive(self._resource, profile_name, [
+                "valueQuantity","valueCodeableConcept","valueString","valueBoolean","valueInteger","valueRange","valueRatio","valueSampledData","valueTime","valueDateTime","valuePeriod"
+        ]))
+        errors.extend(
+            validate_element_choice_exclusive(self._resource, profile_name, "extension", [
+                "valueBase64binary","valueBoolean","valueCanonical","valueCode","valueDate","valueDateTime","valueDecimal","valueId","valueInstant","valueInteger","valueMarkdown","valueOid","valuePositiveInt","valueString","valueTime","valueUnsignedInt","valueUri","valueUrl","valueUuid","valueAddress","valueAge","valueAnnotation","valueAttachment","valueCodeableConcept","valueCoding","valueContactPoint","valueCount","valueDistance","valueDuration","valueHumanName","valueIdentifier","valueMoney","valuePeriod","valueQuantity","valueRange","valueRatio","valueReference","valueSampledData","valueSignature","valueTiming","valueContactDetail","valueContributor","valueDataRequirement","valueExpression","valueParameterDefinition","valueRelatedArtifact","valueTriggerDefinition","valueUsageContext","valueDosage","valueMeta"
+        ]))
+        errors.extend(
+            validate_element_choice_exclusive(self._resource, profile_name, "modifierExtension", [
+                "valueBase64binary","valueBoolean","valueCanonical","valueCode","valueDate","valueDateTime","valueDecimal","valueId","valueInstant","valueInteger","valueMarkdown","valueOid","valuePositiveInt","valueString","valueTime","valueUnsignedInt","valueUri","valueUrl","valueUuid","valueAddress","valueAge","valueAnnotation","valueAttachment","valueCodeableConcept","valueCoding","valueContactPoint","valueCount","valueDistance","valueDuration","valueHumanName","valueIdentifier","valueMoney","valuePeriod","valueQuantity","valueRange","valueRatio","valueReference","valueSampledData","valueSignature","valueTiming","valueContactDetail","valueContributor","valueDataRequirement","valueExpression","valueParameterDefinition","valueRelatedArtifact","valueTriggerDefinition","valueUsageContext","valueDosage","valueMeta"
+        ]))
+        errors.extend(
+            validate_element_choice_exclusive(self._resource, profile_name, "note", [
+                "authorReference","authorString"
+        ]))
+        errors.extend(
+            validate_element_choice_exclusive(self._resource, profile_name, "component", [
+                "valueQuantity","valueCodeableConcept","valueString","valueBoolean","valueInteger","valueRange","valueRatio","valueSampledData","valueTime","valueDateTime","valuePeriod"
         ]))
         warnings.extend(
             validate_enum(self._resource, profile_name, "category", [

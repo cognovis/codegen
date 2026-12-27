@@ -28,6 +28,7 @@ import {
     isLogicalTypeSchema,
     isNestedIdentifier,
     isNestedTypeSchema,
+    isPrimitiveIdentifier,
     isProfileTypeSchema,
     isResourceIdentifier,
     isResourceTypeSchema,
@@ -456,6 +457,13 @@ const choiceUniverse = (
     ];
 };
 
+/** Every variant, permitted or prohibited, of each choice declaration in `fields`. */
+const exclusiveChoiceGroups = (fields: Record<string, Field>): string[][] =>
+    Object.values(fields)
+        .filter(isChoiceDeclarationField)
+        .map((field) => [...field.choices, ...(field.prohibited ?? [])])
+        .filter((variants) => variants.length > 1);
+
 /** Variant names a schema positively declares for a choice group: the restated
  *  declaration's choices plus non-excluded instances. */
 const declaredChoiceVariants = (fields: Record<string, Field>, declName: string): string[] => {
@@ -837,6 +845,21 @@ export const mkTypeSchemaIndex = (
         return flat;
     };
 
+    /** The choice groups of each field's element type, keyed by field name. */
+    const elementExclusiveChoices = (fields: Record<string, Field>): Record<string, string[][]> | undefined => {
+        const declarations = Object.values(fields).filter(isChoiceDeclarationField);
+        const prohibited = new Set(declarations.flatMap((field) => field.prohibited ?? []));
+        const result: Record<string, string[][]> = {};
+        for (const [name, field] of Object.entries(fields)) {
+            if (isChoiceDeclarationField(field) || !field.type || prohibited.has(name)) continue;
+            const elementSchema = resolveByUrl(field.type.package, field.type.url as CanonicalUrl);
+            if (!elementSchema || !("fields" in elementSchema)) continue;
+            const groups = exclusiveChoiceGroups(elementSchema.fields ?? {});
+            if (groups.length > 0) result[name] = groups;
+        }
+        return Object.keys(result).length > 0 ? result : undefined;
+    };
+
     const buildProfileSnapshot = (schema: ProfileTypeSchema): SnapshotProfileTypeSchema => {
         const flat = flatProfile(schema);
         const flatFields = flat.fields ?? {};
@@ -877,6 +900,14 @@ export const mkTypeSchemaIndex = (
             }
         }
 
+        // Root-most first, so a declaration closer to the profile wins.
+        const allFields: Record<string, Field> = {};
+        for (const s of hierarchySchemas.slice().reverse()) {
+            if (s.identifier.kind !== "profile") Object.assign(allFields, (s as SpecializationTypeSchema).fields);
+        }
+        Object.assign(allFields, flatFields);
+        const exclusiveChoices = exclusiveChoiceGroups(allFields);
+
         return {
             identifier: snapshotIdentifier(flat.identifier),
             base: flat.base,
@@ -884,6 +915,9 @@ export const mkTypeSchemaIndex = (
             fields: flatFields,
             slicing: flat.slicing,
             inheritedRequiredFields: inheritedRequiredFields.length > 0 ? inheritedRequiredFields : undefined,
+            exclusiveChoices: exclusiveChoices.length > 0 ? exclusiveChoices : undefined,
+            // A profiled primitive is a plain value, so its `Element` fields are not on it.
+            elementExclusiveChoices: isPrimitiveIdentifier(flat.base) ? undefined : elementExclusiveChoices(allFields),
             extensions: flat.extensions,
             dependencies: flat.dependencies,
             nested: flat.nested,

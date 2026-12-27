@@ -550,6 +550,30 @@ def validate_choice_prohibited(res: object, profile_name: str, prohibited: Seque
     ]
 
 
+def validate_choice_exclusive(res: object, profile_name: str, choices: Sequence[str]) -> list[str]:
+    """Checks that at most one of the listed choice-type variants is present.
+    Primitive siblings such as ``_valueString`` belong to their variant and are
+    not counted."""
+    present = [c for c in choices if _get_field(res, c) is not None]
+    return [f"{profile_name}: only one of {', '.join(present)} may be present"] if len(present) > 1 else []
+
+
+def validate_element_choice_exclusive(
+    res: object, profile_name: str, field: str, choices: Sequence[str]
+) -> list[str]:
+    """Checks each element of ``field``, repeating or single, for more than one
+    present variant of a choice. Elements are independent of each other."""
+    value = _get_field(res, field)
+    path = f"{profile_name}.{field}"
+    if not isinstance(value, list):
+        return validate_choice_exclusive(value, path, choices)
+    return [
+        error
+        for index, item in enumerate(value)
+        for error in validate_choice_exclusive(item, f"{path}[{index}]", choices)
+    ]
+
+
 def validate_enum(res: object, profile_name: str, field: str, allowed: Sequence[str]) -> list[str]:
     """Checks that the value of ``field`` has a code within ``allowed``.
     Handles plain strings, Coding, and CodeableConcept."""

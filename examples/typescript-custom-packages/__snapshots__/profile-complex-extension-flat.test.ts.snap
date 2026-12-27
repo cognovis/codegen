@@ -52,6 +52,8 @@ import {
     validateChoiceRequired,
     validateChoiceProhibited,
     validateMustSupport,
+    validateChoiceExclusive,
+    validateElementChoiceExclusive,
 } from "../../profile-helpers";
 
 export type NotedComplexExtension_Extension_NoteSliceFlat = Omit<Extension, "url">;
@@ -241,6 +243,12 @@ export class NotedComplexExtensionProfile {
                 ...validateSliceFields(res, profileName, "extension", {"url":"detail"}, "detail", [], [["valueString"]]),
                 ...validateRequired(res, profileName, "url"),
                 ...validateFixedValue(res, profileName, "url", NotedComplexExtensionProfile.canonicalUrl),
+                ...validateChoiceExclusive(res, profileName, ["valueBase64Binary","valueBoolean","valueCanonical","valueCode","valueDate","valueDateTime","valueDecimal","valueId","valueInstant","valueInteger","valueInteger64","valueMarkdown","valueOid","valuePositiveInt","valueString","valueTime","valueUnsignedInt","valueUri","valueUrl","valueUuid","valueAddress","valueAge","valueAnnotation","valueAttachment","valueCodeableConcept","valueCodeableReference","valueCoding","valueContactPoint","valueCount","valueDistance","valueDuration","valueHumanName","valueIdentifier","valueMoney","valuePeriod","valueQuantity","valueRange","valueRatio","valueRatioRange","valueReference","valueSampledData","valueSignature","valueTiming","valueContactDetail","valueDataRequirement","valueExpression","valueParameterDefinition","valueRelatedArtifact","valueTriggerDefinition","valueUsageContext","valueAvailability","valueExtendedContactDetail","valueDosage","valueMeta"]),
+                ...validateElementChoiceExclusive(res, profileName, "extension", ["valueBase64Binary","valueBoolean","valueCanonical","valueCode","valueDate","valueDateTime","valueDecimal","valueId","valueInstant","valueInteger","valueInteger64","valueMarkdown","valueOid","valuePositiveInt","valueString","valueTime","valueUnsignedInt","valueUri","valueUrl","valueUuid","valueAddress","valueAge","valueAnnotation","valueAttachment","valueCodeableConcept","valueCodeableReference","valueCoding","valueContactPoint","valueCount","valueDistance","valueDuration","valueHumanName","valueIdentifier","valueMoney","valuePeriod","valueQuantity","valueRange","valueRatio","valueRatioRange","valueReference","valueSampledData","valueSignature","valueTiming","valueContactDetail","valueDataRequirement","valueExpression","valueParameterDefinition","valueRelatedArtifact","valueTriggerDefinition","valueUsageContext","valueAvailability","valueExtendedContactDetail","valueDosage","valueMeta"]),
+                ...validateElementChoiceExclusive(res, profileName, "valueAnnotation", ["authorReference","authorString"]),
+                ...validateElementChoiceExclusive(res, profileName, "valueDataRequirement", ["subjectCodeableConcept","subjectReference"]),
+                ...validateElementChoiceExclusive(res, profileName, "valueTriggerDefinition", ["timingTiming","timingReference","timingDate","timingDateTime"]),
+                ...validateElementChoiceExclusive(res, profileName, "valueUsageContext", ["valueCodeableConcept","valueQuantity","valueRange","valueReference"]),
             ],
             warnings: [],
         }
@@ -280,6 +288,8 @@ import {
     validateChoiceRequired,
     validateChoiceProhibited,
     validateMustSupport,
+    validateChoiceExclusive,
+    validateElementChoiceExclusive,
 } from "../../profile-helpers";
 
 export type IdentifiedComplexExtension_Extension_OptionalValueSliceFlat = Omit<Extension, "url">;
@@ -421,6 +431,12 @@ export class IdentifiedComplexExtensionProfile {
                 ...validateSliceFields(res, profileName, "extension", {"url":"optionalValue"}, "optionalValue", [], [["valueString"]]),
                 ...validateRequired(res, profileName, "url"),
                 ...validateFixedValue(res, profileName, "url", IdentifiedComplexExtensionProfile.canonicalUrl),
+                ...validateChoiceExclusive(res, profileName, ["valueBase64Binary","valueBoolean","valueCanonical","valueCode","valueDate","valueDateTime","valueDecimal","valueId","valueInstant","valueInteger","valueInteger64","valueMarkdown","valueOid","valuePositiveInt","valueString","valueTime","valueUnsignedInt","valueUri","valueUrl","valueUuid","valueAddress","valueAge","valueAnnotation","valueAttachment","valueCodeableConcept","valueCodeableReference","valueCoding","valueContactPoint","valueCount","valueDistance","valueDuration","valueHumanName","valueIdentifier","valueMoney","valuePeriod","valueQuantity","valueRange","valueRatio","valueRatioRange","valueReference","valueSampledData","valueSignature","valueTiming","valueContactDetail","valueDataRequirement","valueExpression","valueParameterDefinition","valueRelatedArtifact","valueTriggerDefinition","valueUsageContext","valueAvailability","valueExtendedContactDetail","valueDosage","valueMeta"]),
+                ...validateElementChoiceExclusive(res, profileName, "extension", ["valueBase64Binary","valueBoolean","valueCanonical","valueCode","valueDate","valueDateTime","valueDecimal","valueId","valueInstant","valueInteger","valueInteger64","valueMarkdown","valueOid","valuePositiveInt","valueString","valueTime","valueUnsignedInt","valueUri","valueUrl","valueUuid","valueAddress","valueAge","valueAnnotation","valueAttachment","valueCodeableConcept","valueCodeableReference","valueCoding","valueContactPoint","valueCount","valueDistance","valueDuration","valueHumanName","valueIdentifier","valueMoney","valuePeriod","valueQuantity","valueRange","valueRatio","valueRatioRange","valueReference","valueSampledData","valueSignature","valueTiming","valueContactDetail","valueDataRequirement","valueExpression","valueParameterDefinition","valueRelatedArtifact","valueTriggerDefinition","valueUsageContext","valueAvailability","valueExtendedContactDetail","valueDosage","valueMeta"]),
+                ...validateElementChoiceExclusive(res, profileName, "valueAnnotation", ["authorReference","authorString"]),
+                ...validateElementChoiceExclusive(res, profileName, "valueDataRequirement", ["subjectCodeableConcept","subjectReference"]),
+                ...validateElementChoiceExclusive(res, profileName, "valueTriggerDefinition", ["timingTiming","timingReference","timingDate","timingDateTime"]),
+                ...validateElementChoiceExclusive(res, profileName, "valueUsageContext", ["valueCodeableConcept","valueQuantity","valueRange","valueReference"]),
             ],
             warnings: [],
         }
@@ -458,6 +474,8 @@ import {
     validateChoiceRequired,
     validateChoiceProhibited,
     validateMustSupport,
+    validateChoiceExclusive,
+    validateElementChoiceExclusive,
 } from "../../profile-helpers";
 
 export type NotedPatient_NotedExtracted = Partial<Pick<NotedComplexExtensionProfileFlat, "note" | "detail">>;
@@ -552,7 +570,12 @@ export class NotedPatientProfile {
         const profileName = "NotedPatient"
         const res = this.resource
         return {
-            errors: [],
+            errors: [
+                ...validateChoiceExclusive(res, profileName, ["deceasedBoolean","deceasedDateTime"]),
+                ...validateChoiceExclusive(res, profileName, ["multipleBirthBoolean","multipleBirthInteger"]),
+                ...validateElementChoiceExclusive(res, profileName, "extension", ["valueBase64Binary","valueBoolean","valueCanonical","valueCode","valueDate","valueDateTime","valueDecimal","valueId","valueInstant","valueInteger","valueInteger64","valueMarkdown","valueOid","valuePositiveInt","valueString","valueTime","valueUnsignedInt","valueUri","valueUrl","valueUuid","valueAddress","valueAge","valueAnnotation","valueAttachment","valueCodeableConcept","valueCodeableReference","valueCoding","valueContactPoint","valueCount","valueDistance","valueDuration","valueHumanName","valueIdentifier","valueMoney","valuePeriod","valueQuantity","valueRange","valueRatio","valueRatioRange","valueReference","valueSampledData","valueSignature","valueTiming","valueContactDetail","valueDataRequirement","valueExpression","valueParameterDefinition","valueRelatedArtifact","valueTriggerDefinition","valueUsageContext","valueAvailability","valueExtendedContactDetail","valueDosage","valueMeta"]),
+                ...validateElementChoiceExclusive(res, profileName, "modifierExtension", ["valueBase64Binary","valueBoolean","valueCanonical","valueCode","valueDate","valueDateTime","valueDecimal","valueId","valueInstant","valueInteger","valueInteger64","valueMarkdown","valueOid","valuePositiveInt","valueString","valueTime","valueUnsignedInt","valueUri","valueUrl","valueUuid","valueAddress","valueAge","valueAnnotation","valueAttachment","valueCodeableConcept","valueCodeableReference","valueCoding","valueContactPoint","valueCount","valueDistance","valueDuration","valueHumanName","valueIdentifier","valueMoney","valuePeriod","valueQuantity","valueRange","valueRatio","valueRatioRange","valueReference","valueSampledData","valueSignature","valueTiming","valueContactDetail","valueDataRequirement","valueExpression","valueParameterDefinition","valueRelatedArtifact","valueTriggerDefinition","valueUsageContext","valueAvailability","valueExtendedContactDetail","valueDosage","valueMeta"]),
+            ],
             warnings: [],
         }
     }
