@@ -27,6 +27,7 @@ import {
     tsResourceName,
     tsSliceFlatAllTypeName,
     tsSliceFlatTypeName,
+    tsSliceStaticName,
 } from "./name";
 import {
     collectSubExtensionSlices,
@@ -43,7 +44,6 @@ import {
     generateSliceGetters,
     generateSliceSetters,
     type SliceDef,
-    sliceNameCollisionReport,
 } from "./profile-slices";
 import { generateValidateMethod } from "./profile-validation";
 import { fieldTsType, tsGet, tsTypeFromIdentifier } from "./utils";
@@ -395,8 +395,9 @@ export const generateProfileImports = (
 
 const generateStaticSliceFields = (w: TypeScript, sliceDefs: SliceDef[]) => {
     for (const sliceDef of sliceDefs) {
+        const staticName = `${tsSliceStaticName(sliceDef.sliceName)}SliceMatch`;
         const json = JSON.stringify(sliceDef.match);
-        const prefix = `private static readonly ${sliceDef.staticName}: Record<string, unknown> = `;
+        const prefix = `private static readonly ${staticName}: Record<string, unknown> = `;
         if (prefix.length + json.length <= (w.opts.lineWidth ?? 120)) {
             w.lineSM(`${prefix}${json}`);
         } else {
@@ -415,13 +416,8 @@ const generateFactoryMethods = (
     tsIndex: TypeSchemaIndex,
     snapshot: SnapshotProfileTypeSchema,
     factoryInfo: ProfileFactoryInfo,
-    sliceDefs: SliceDef[],
 ) => {
     const profileClassName = tsProfileClassName(tsIndex, snapshot);
-    const sliceMatchRefs = (field: { name: string; sliceNames: string[] }): string[] =>
-        sliceDefs
-            .filter((def) => def.fieldName === field.name && field.sliceNames.includes(def.sliceName))
-            .map((def) => `${profileClassName}.${def.staticName}`);
     const tsBaseResourceName = tsTypeFromIdentifier(snapshot.base);
     const hasMeta = tsIndex.isWithMetaField(snapshot);
     const hasParams = factoryInfo.params.length > 0 || factoryInfo.sliceAutoFields.length > 0;
@@ -478,7 +474,7 @@ const generateFactoryMethods = (
             }
         }
         for (const f of factoryInfo.sliceAutoFields) {
-            const matchRefs = sliceMatchRefs(f);
+            const matchRefs = f.sliceNames.map((s) => `${profileClassName}.${tsSliceStaticName(s)}SliceMatch`);
             w.line(`resource.${f.name} = ensureSliceDefaults(`);
             w.indentBlock(() => {
                 w.line(`[...(resource.${f.name} ?? [])],`);
@@ -547,7 +543,9 @@ const generateFactoryMethods = (
             w.lineSM(`const resolvedExtensions = ${profileClassName}.resolveInput(${inputExpression})`);
             for (const field of factoryInfo.sliceAutoFields) {
                 if (field.name === "extension") continue;
-                const matchRefs = sliceMatchRefs(field);
+                const matchRefs = field.sliceNames.map(
+                    (sliceName) => `${profileClassName}.${tsSliceStaticName(sliceName)}SliceMatch`,
+                );
                 w.line(`const ${field.name}WithDefaults = ensureSliceDefaults(`);
                 w.indentBlock(() => {
                     w.line(`[...(args.${field.name} ?? [])],`);
@@ -559,7 +557,9 @@ const generateFactoryMethods = (
             }
             const extSliceField = factoryInfo.sliceAutoFields.find((f) => f.name === "extension");
             if (extSliceField) {
-                const matchRefs = sliceMatchRefs(extSliceField);
+                const matchRefs = extSliceField.sliceNames.map(
+                    (s) => `${profileClassName}.${tsSliceStaticName(s)}SliceMatch`,
+                );
                 w.line("const extensionWithDefaults = ensureSliceDefaults(");
                 w.indentBlock(() => {
                     w.line("resolvedExtensions,");
@@ -605,7 +605,7 @@ const generateFactoryMethods = (
         // Standard createResource / create (no Input helper)
         w.curlyBlock(["static", "createResource", `(${paramSignature})`, `: ${tsBaseResourceName}`], () => {
             for (const f of factoryInfo.sliceAutoFields) {
-                const matchRefs = sliceMatchRefs(f);
+                const matchRefs = f.sliceNames.map((s) => `${profileClassName}.${tsSliceStaticName(s)}SliceMatch`);
                 w.line(`const ${f.name}WithDefaults = ensureSliceDefaults(`);
                 w.indentBlock(() => {
                     w.line(`[...(args.${f.name} ?? [])],`);
@@ -654,14 +654,10 @@ const generateFactoryMethods = (
     w.line();
 };
 
-const paramAccessorBaseName = ({ name }: { name: string }): string => uppercaseFirstLetter(name);
-
-const fieldAccessorBaseName = ({ name }: { name: string }): string => uppercaseFirstLetter(tsCamelCase(name));
-
 const generateFieldAccessors = (w: TypeScript, factoryInfo: ProfileFactoryInfo) => {
     w.line("// Field accessors");
     for (const p of factoryInfo.params) {
-        const methodBaseName = paramAccessorBaseName(p);
+        const methodBaseName = uppercaseFirstLetter(p.name);
         w.curlyBlock([`get${methodBaseName}`, "()", `: ${p.tsType} | undefined`], () => {
             w.lineSM(`return this.resource.${p.name} as ${p.tsType} | undefined`);
         });
@@ -674,7 +670,7 @@ const generateFieldAccessors = (w: TypeScript, factoryInfo: ProfileFactoryInfo) 
     }
 
     for (const a of factoryInfo.accessors) {
-        const methodBaseName = fieldAccessorBaseName(a);
+        const methodBaseName = uppercaseFirstLetter(tsCamelCase(a.name));
         const fieldAccess = tsFieldName(a.name);
         w.curlyBlock([`get${methodBaseName}`, "()", `: ${a.tsType} | undefined`], () => {
             w.lineSM(`return ${tsGet("this.resource", fieldAccess)} as ${a.tsType} | undefined`);
@@ -768,8 +764,8 @@ const generateSliceInputTypes = (w: TypeScript, snapshot: SnapshotProfileTypeSch
     if (sliceDefs.length === 0) return;
     const tsProfileName = tsResourceName(snapshot.identifier);
     for (const sliceDef of sliceDefs) {
-        const inputTypeName = tsSliceFlatTypeName(tsProfileName, sliceDef.typeBaseName);
-        const flatTypeName = tsSliceFlatAllTypeName(tsProfileName, sliceDef.typeBaseName);
+        const inputTypeName = tsSliceFlatTypeName(tsProfileName, sliceDef.fieldName, sliceDef.sliceName);
+        const flatTypeName = tsSliceFlatAllTypeName(tsProfileName, sliceDef.fieldName, sliceDef.sliceName);
         const matchFields = sliceDef.typeDiscriminator ? [] : Object.keys(sliceDef.match);
         const allExcluded = [...new Set([...sliceDef.excluded, ...matchFields])];
         if (sliceDef.constrainedChoice) {
@@ -886,13 +882,8 @@ const generateFlatInputType = (
 export const generateProfileClass = (w: TypeScript, tsIndex: TypeSchemaIndex, snapshot: SnapshotProfileTypeSchema) => {
     const tsBaseResourceName = tsTypeFromIdentifier(snapshot.base);
     const profileClassName = tsProfileClassName(tsIndex, snapshot);
+    const sliceDefs = collectSliceDefs(tsIndex, snapshot);
     const factoryInfo = collectProfileFactoryInfo(tsIndex, snapshot);
-    const sliceDefs = collectSliceDefs(tsIndex, snapshot, [
-        ...factoryInfo.params.map(paramAccessorBaseName),
-        ...factoryInfo.accessors.map(fieldAccessorBaseName),
-    ]);
-    const collisionReport = sliceNameCollisionReport(snapshot.identifier.url, sliceDefs);
-    if (collisionReport) w.logger()?.warn(collisionReport);
 
     generateProfileHelpersImport(w, tsIndex, snapshot, sliceDefs, factoryInfo);
 
@@ -920,7 +911,7 @@ export const generateProfileClass = (w: TypeScript, tsIndex: TypeSchemaIndex, sn
         generateStaticSliceFields(w, sliceDefs);
         w.lineSM(`private resource: ${tsBaseResourceName}`);
         w.line();
-        generateFactoryMethods(w, tsIndex, snapshot, factoryInfo, sliceDefs);
+        generateFactoryMethods(w, tsIndex, snapshot, factoryInfo);
         generateFieldAccessors(w, factoryInfo);
 
         w.line("// Extensions");
