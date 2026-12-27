@@ -4,10 +4,8 @@
 
 from .observation_colliding_observation import CollidingObservationProfile
 from .observation_exhausting_observation import ExhaustingObservationProfile
-from .observation_punctuation_observation import PunctuationObservationProfile
 
 __all__ = [
     'CollidingObservationProfile',
     'ExhaustingObservationProfile',
-    'PunctuationObservationProfile',
 ]
